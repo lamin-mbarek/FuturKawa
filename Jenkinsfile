@@ -1,5 +1,3 @@
-// Pipeline CI/CD FutureKawa — version WINDOWS sans Docker (Test + Qualité).
-// Prérequis : Python 3.12 installé et dans le PATH de l'agent Jenkins.
 pipeline {
     agent any
 
@@ -11,6 +9,8 @@ pipeline {
 
     environment {
         COUNTRY_DIR = 'backend\\backend-country'
+    
+        PYTHON = 'C:\\Users\\mbare\\AppData\\Local\\Programs\\Python\\Python312\\python.exe'
     }
 
     stages {
@@ -26,7 +26,7 @@ pipeline {
             steps {
                 dir("${COUNTRY_DIR}") {
                     bat '''
-                        python -m venv .venv
+                        "%PYTHON%" -m venv .venv
                         call .venv\\Scripts\\activate.bat
                         python -m pip install --upgrade pip
                         pip install -r requirements.txt -r requirements-dev.txt
