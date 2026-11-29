@@ -101,6 +101,25 @@ Pour **arrêter** sans effacer les données :
 docker compose down
 ```
 
+### Se connecter
+
+L'application demande une **connexion**. Comptes créés au premier démarrage :
+
+| Compte | Rôle | Peut… |
+|---|---|---|
+| `admin@futurekawa.com` | Administrateur | tout faire, gérer les comptes et le registre des pays |
+| `c.oliveira@` / `m.garcia@` / `a.martinez@futurekawa.com` | Gestionnaire (Brésil / Équateur / Colombie) | gérer lots, entrepôts et alertes de **son** pays, consulter les autres |
+| `lecteur@futurekawa.com` | Utilisateur | consulter uniquement |
+
+Les mots de passe sont ceux de `.env` (`ADMIN_PASSWORD`, `DEMO_PASSWORD`) ; s'ils sont vides,
+ils sont générés et affichés dans `docker compose logs central`.
+
+- **Mon profil** (menu de gauche) : nom, changement de mot de passe, liste de vos droits.
+- **Utilisateurs** (administrateurs) : créer un compte, changer son rôle ou son pays,
+  réinitialiser son mot de passe, le désactiver ou le supprimer.
+- Les boutons d'action n'apparaissent que si votre rôle les autorise ; le serveur refuse de toute
+  façon toute action non permise. Déconnexion : bouton ⏻ en bas du menu.
+
 ---
 
 ## 4. Accéder aux interfaces
@@ -229,9 +248,12 @@ Règles importantes :
 | **Supprimer un lot** | Page Pays | Icône 🗑 sur la ligne du lot |
 | **Ajouter un entrepôt** | Page Pays | Bouton « + Entrepôt » |
 | **Supprimer un entrepôt** | Page Pays | Icône ✕ sur la vignette de l'entrepôt |
-| **Gérer les pays** | Tableau de bord | Panneau « Registre des pays » |
+| **Gérer les pays** | Tableau de bord | Panneau « Registre des pays » (administrateurs) |
 
 Points d'attention :
+
+- Créer / supprimer lots et entrepôts, résoudre une alerte : **administrateur**, ou
+  **gestionnaire du pays concerné**. Un utilisateur simple est en consultation seule.
 
 - La suppression d'un **entrepôt** est **refusée s'il contient encore des lots** (un message
   l'explique). Videz/déplacez d'abord les lots.
@@ -312,6 +334,11 @@ docker compose logs -f backend-brazil    # e-mails du backend en mode console
 
 **Mode réel** : renseignez dans `.env` : `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`,
 `SMTP_FROM`, `SMTP_USE_TLS` (et `SMTP_TO` pour Node-RED). Les e-mails sont alors réellement envoyés.
+
+**Pas de doublons** : une même alerte n'est **jamais envoyée deux fois au même destinataire**,
+ni par le backend, ni par Node-RED, même si l'anomalie dure, si le service redémarre ou si une
+adresse est listée deux fois. Vous recevez un nouvel e-mail uniquement pour une **nouvelle**
+alerte (nouvelle cause, ou réapparition après résolution / retour à la normale).
 
 ---
 
